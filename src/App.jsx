@@ -8,8 +8,6 @@ import { AuthProvider, useAuth } from './contex/Authcontex';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 
-
-
 const App = () => {
   return (
 
