@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
+import CommentSection from "../components/CommentSection";
 import { useAuth } from "../contex/Authcontex";
 
 
@@ -92,6 +93,14 @@ const Home = () => {
           <p className="mt-3 text-gray-500">
             {post.likes?.length || 1} Likes
           </p>
+
+          <div className="mt-4 border-t pt-4">
+            <CommentSection
+              postId={post._id}
+              initialComments={post.comments}
+              currentUser={user}
+            />
+          </div>
 
         </div>
       ))}
