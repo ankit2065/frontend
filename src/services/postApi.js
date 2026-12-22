@@ -16,3 +16,15 @@ export const getPosts = () => {
 export const deletePost = (postId) => {
   return API.delete(`/post/${postId}`);
 };
+
+export const createComment = (postId, text) => {
+  return API.post(`/post/${postId}/comments`, { text });
+};
+
+export const updateComment = (commentId, text) => {
+  return API.put(`/comment/${commentId}`, { text });
+};
+
+export const deleteComment = (commentId) => {
+  return API.delete(`/comment/${commentId}`);
+};

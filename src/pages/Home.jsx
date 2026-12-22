@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
+import CommentSection from "../components/CommentSection";
 import { useAuth } from "../contex/Authcontex";
 import { ThumbsUp } from 'lucide-react';
 import axios from "axios";
@@ -118,6 +119,14 @@ console.log(error||"couldnot fetch likes")
 
   <p>{post.likes?.length || 0} Likes</p>
 </button>
+
+          <div className="mt-4 border-t pt-4">
+            <CommentSection
+              postId={post._id}
+              initialComments={post.comments}
+              currentUser={user}
+            />
+          </div>
 
         </div>
       ))}
