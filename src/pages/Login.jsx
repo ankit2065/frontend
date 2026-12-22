@@ -5,8 +5,6 @@ import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../contex/Authcontex";
 
-
-
 const loginSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),
   password: z.string().min(2, "Password must be at least 6 characters")
