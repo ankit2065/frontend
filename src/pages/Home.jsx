@@ -3,24 +3,41 @@ import { useState, useEffect } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
 import { useAuth } from "../contex/Authcontex";
+import { ThumbsUp } from 'lucide-react';
+import axios from "axios";
 
+const API_URL=import.meta.env.VITE_API_URL
 
 const Home = () => {
   const [posts, setPosts] = useState([]);
   const [deletingPostId, setDeletingPostId] = useState(null);
+const [like,setLike]=useState([])
   const { user } = useAuth();
 
+//fetch posts from server
   const fetchPosts = async () => {
     try {
       const res = await getPosts();
-
       console.log("Posts:", res.data);
-
       setPosts(res.data.posts);
     } catch (error) {
       console.log("Error fetching posts:", error.response?.data || error.message);
     }
   };
+//handles likes
+const handleLike=async(postId)=>{
+try {
+  const res=await axios.put(
+  `${API_URL}/post/${postId}/like`,
+  {}, // Request body (no data to send)
+  { withCredentials: true } // Axios configuration
+);
+console.log(res.data.message)
+setPosts((currentPosts)=>currentPosts.map((post)=>post._id===postId?res.data.post:post))
+} catch (error) {
+console.log(error||"couldnot fetch likes")
+}
+}
 
   useEffect(() => {
     fetchPosts();
@@ -55,8 +72,6 @@ const Home = () => {
     <CreatePost onPostCreated={fetchPosts} />
 
     <div className="mt-5 space-y-5">
-
-   
       {posts.map((post) => (
 
       
@@ -77,8 +92,6 @@ const Home = () => {
               {deletingPostId === post._id ? "Deleting..." : "Delete post"}
             </button>
           )}
-
-          
           <p className="mt-3">{post.description}</p>
 
           {post.image && (
@@ -89,9 +102,22 @@ const Home = () => {
 
           {/* Displays the total number of likes.
               If likes is empty or undefined, displays 0. */}
-          <p className="mt-3 text-gray-500">
-            {post.likes?.length || 1} Likes
-          </p>
+<button
+  onClick={() => handleLike(post._id)}
+  className=" cursor-pointer flex gap-2 px-3 py-2"
+>
+  <ThumbsUp
+    fill={
+      post.likes?.some(
+        (id) => id.toString() === user?._id?.toString()
+      )
+        ? "#3B82F6"
+        : "none"
+    }
+  />
+
+  <p>{post.likes?.length || 0} Likes</p>
+</button>
 
         </div>
       ))}
