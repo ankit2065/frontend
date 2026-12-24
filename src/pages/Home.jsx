@@ -1,187 +1,171 @@
+import { useState, useEffect, useRef } from "react"
+import { deletePost, getPosts } from "../services/postApi"
+import CreatePost from "../components/CreatePost"
+import CommentSection from "../components/CommentSection"
+import { useAuth } from "../contex/Authcontex"
+import { ThumbsUp } from "lucide-react"
+import axios from "axios"
+import ShareButton from "../components/ShareButton"
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { deletePost, getPosts } from "../services/postApi";
-import CreatePost from "../components/CreatePost";
-import CommentSection from "../components/CommentSection";
-import { useAuth } from "../contex/Authcontex";
-import { ThumbsUp } from 'lucide-react';
-import axios from "axios";
-
-const API_URL=import.meta.env.VITE_API_URL
-const LIMIT=5;
+const API_URL = import.meta.env.VITE_API_URL
 
 const Home = () => {
-  const [posts, setPosts] = useState([]);
-  const [deletingPostId, setDeletingPostId] = useState(null);
-  const { user } = useAuth();
-const[hasMore,setHasMore]=useState(true)
-const[loading,setLoading]=useState(false)
-const observerTarget=useRef(null)
-const loadingRef=useRef(false)
-const skipRef=useRef(0)
-const hasMoreRef=useRef(true)
+  const [posts, setPosts] = useState([])
+  const [deletingPostId, setDeletingPostId] = useState(null)
 
-//fetch posts from server
-  const fetchPosts = useCallback(
-async () => {
-if(loadingRef.current||!hasMoreRef.current)return;
-loadingRef.current=true
-setLoading(true)
+  const { user } = useAuth()
+
+  const [hasMore, setHasMore] = useState(true)
+  const [loading, setLoading] = useState(false)
+
+  const observerTarget = useRef(null)
+  const loadingRef = useRef(false)
+  const skipRef = useRef(0)
+  const hasMoreRef = useRef(true)
+
+  // Fetch all posts
+  const fetchPosts = async () => {
     try {
-      const res = await axios.get(`${API_URL}/post`,{
-params:{
-limit:LIMIT,
-skip:skipRef.current
-}
-})
-      console.log("Posts:", res.data);
-const newPosts=res.data.posts 
-      setPosts((prev)=>[...prev,...newPosts]);
-skipRef.current+=newPosts.length;
-const morePosts=skipRef.current<res.data.total;
-hasMoreRef.current=morePosts
-setHasMore(morePosts)
+      const res = await getPosts()
+      setPosts(res.data.posts)
     } catch (error) {
-      console.log("Error fetching posts:", error.response?.data || error.message);
-    }finally{
-loadingRef.current=false
-setLoading(false)
-}
-  },[])
-//handles likes
-const handleLike=async(postId)=>{
-try {
-  const res=await axios.put(
-  `${API_URL}/post/${postId}/like`,
-  {}, // Request body (no data to send)
-  { withCredentials: true } // Axios configuration
-);
-console.log(res.data.message)
-setPosts((currentPosts)=>currentPosts.map((post)=>post._id===postId?res.data.post:post))
-} catch (error) {
-console.log(error||"couldnot fetch likes")
-}
-}
+      console.log(
+        "Error fetching posts:",
+        error.response?.data || error.message,
+      )
+    }
+  }
 
-  useEffect(() => {
-    fetchPosts();
-  }, []);
-useEffect(()=>{
-const target=observerTarget.current
-if(!target || !hasMore || loading)return;
-const observer=new IntersectionObserver((entries)=>{
-if(entries[0].isIntersecting){
-fetchPosts();
-}
-},
-{
-root:null,
-rootMargin:"200px",
-threshold:0,
-}
-)
-observer.observe(target);
-return ()=>observer.disconnect();
-},[fetchPosts,hasMore,loading])
-
+  // Delete your own post
   const handleDeletePost = async (postId) => {
     if (!window.confirm("Are you sure you want to delete this post?")) {
-      return;
+      return
     }
 
-    setDeletingPostId(postId);
+    setDeletingPostId(postId)
+
     try {
-      await deletePost(postId);
+      await deletePost(postId)
+
       setPosts((currentPosts) =>
         currentPosts.filter((post) => post._id !== postId),
-      );
+      )
     } catch (error) {
-      window.alert(
-        error.response?.data?.message || "Could not delete the post.",
-      );
+      console.log("Error deleting post:", error.response?.data || error.message)
+      alert(error.response?.data?.message || "Could not delete post")
     } finally {
-      setDeletingPostId(null);
+      setDeletingPostId(null)
     }
-  };
+  }
+
+  // Like and unlike posts
+  const handleLike = async (postId) => {
+    try {
+      const res = await axios.put(
+        `${API_URL}/post/${postId}/like`,
+        {},
+        { withCredentials: true },
+      )
+
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          post._id === postId ? res.data.post : post,
+        ),
+      )
+    } catch (error) {
+      console.log("Error liking post:", error.response?.data || error.message)
+    }
+  }
+
+  // Fetch posts when component loads
+  useEffect(() => {
+    fetchPosts()
+  }, [])
 
   return (
-  
-  <div className="max-w-2xl mx-auto p-5">
+    <div className="max-w-2xl mx-auto p-5">
+      {/* Create Post Component */}
+      <CreatePost onPostCreated={fetchPosts} />
 
-    {/* Component used to create a new post.
-        After creating a post, fetchPosts runs to refresh the posts. */}
-    <CreatePost onPostCreated={fetchPosts} />
+      {/* Display Posts */}
+      <div className="mt-5 space-y-5">
+        {posts.map((post) => (
+          <div key={post._id} className="bg-white p-5 rounded-lg shadow">
+            {/* User Name and Delete Button */}
+            <div className="flex justify-between items-center">
+              <h2 className="font-bold">
+                {post.userId?.firstName} {post.userId?.lastName}
+              </h2>
 
-    <div className="mt-5 space-y-5">
-      {posts.map((post) => (
+              {post.canDelete && (
+                <button
+                  type="button"
+                  onClick={() => handleDeletePost(post._id)}
+                  disabled={deletingPostId === post._id}
+                  className="text-red-600 hover:text-red-800 disabled:opacity-50"
+                >
+                  {deletingPostId === post._id ? "Deleting..." : "Delete"}
+                </button>
+              )}
+            </div>
 
-      
-        <div key={post._id} className="bg-white p-5 rounded-lg shadow">
+            {/* Post Description */}
+            <p className="mt-3">{post.description}</p>
 
-         
-          <h2 className="font-bold">
-            {post.userId?.firstName} {post.userId?.lastName}
-          </h2>
+            {/* Post Image */}
+            {post.image && (
+              <img
+                src={`${API_URL}/uploads/${post.image}`}
+                alt="Post"
+                className="w-full mt-3 rounded-lg"
+              />
+            )}
 
-          {String(post.userId?._id) === String(user?._id) && (
-            <button
-              type="button"
-              onClick={() => handleDeletePost(post._id)}
-              disabled={deletingPostId === post._id}
-              className="mt-2 text-red-600 hover:text-red-800 disabled:opacity-50"
-            >
-              {deletingPostId === post._id ? "Deleting..." : "Delete post"}
-            </button>
-          )}
-          <p className="mt-3">{post.description}</p>
+            {/* Like and Share Section */}
+            <div className="flex items-center justify-between mt-4 border-t pt-3">
+              {/* Like Button */}
+              <button
+                type="button"
+                onClick={() => handleLike(post._id)}
+                className="flex items-center gap-2 text-gray-600 hover:text-blue-600"
+              >
+                <ThumbsUp
+                  size={20}
+                  fill={
+                    post.likes?.some(
+                      (id) => id.toString() === user?._id?.toString(),
+                    )
+                      ? "#3B82F6"
+                      : "none"
+                  }
+                  color={
+                    post.likes?.some(
+                      (id) => id.toString() === user?._id?.toString(),
+                    )
+                      ? "#3B82F6"
+                      : "currentColor"
+                  }
+                />
+                Like ({post.likes?.length || 0})
+              </button>
 
-          {post.image && (
-            <img src={`http://localhost:8000/uploads/${post.image}`} alt="Post"
-              className="w-full mt-3 rounded-lg"  // Displays the image from the backend uploads folder
-            />
-          )}
+              {/* Share Button */}
+              <ShareButton post={post} />
+            </div>
 
-          {/* Displays the total number of likes.
-              If likes is empty or undefined, displays 0. */}
-<button
-  onClick={() => handleLike(post._id)}
-  className=" cursor-pointer flex gap-2 px-3 py-2"
->
-  <ThumbsUp
-    fill={
-      post.likes?.some(
-        (id) => id.toString() === user?._id?.toString()
-      )
-        ? "#3B82F6"
-        : "none"
-    }
-  />
-
-  <p>{post.likes?.length || 0} Likes</p>
-</button>
-
-          <div className="mt-4 border-t pt-4">
-            <CommentSection
-              postId={post._id}
-              initialComments={post.comments}
-              currentUser={user}
-            />
+            {/* Comment Section */}
+            <div className="mt-4 border-t pt-4">
+              <CommentSection
+                postId={post._id}
+                initialComments={post.comments || []}
+                currentUser={user}
+              />
+            </div>
           </div>
-
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
- {/* End of products */}
-      {!hasMore && posts.length > 0 && (
-        <p className="mt-8 text-center text-gray-500">
-          You have reached the end!
-        </p>
-      )}
-{/* Observer target */}
-      <div ref={observerTarget} className="h-10" />
-  </div>
-);
-};
+  )
+}
 
-
-export default Home;
+export default Home
