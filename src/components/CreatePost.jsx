@@ -9,11 +9,6 @@ const CreatePost = ({ onPostCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!description.trim() && !image) {
-      alert("Add text or an image before posting.");
-      return;
-    }
-
     const formData = new FormData();
 
     formData.append("description", description);
@@ -21,7 +16,7 @@ const CreatePost = ({ onPostCreated }) => {
     if (image) {
       formData.append("image", image);
     }
-
+            
     try {
       await createPost(formData);
 
