@@ -4,10 +4,9 @@ import { Route, Routes, BrowserRouter,  } from "react-router";
 import Home from './pages/Home';
 import Edit from './components/Edit';
 import Login from './pages/Login';
-import { AuthProvider } from './contex/Authcontex';
+import {  AuthProvider } from './contex/AuthContex';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
-import Profile from './pages/Profile';
 
 const App = () => {
   return (
@@ -22,9 +21,7 @@ const App = () => {
 
         <Route path="edituser/:id" element={ <ProtectedRoute><Edit /></ProtectedRoute> }/>
       
-        <Route path="Login" element={<Login />} />     
-        <Route path="profile" element={ <ProtectedRoute><Profile /></ProtectedRoute> } />    
-
+        <Route path="Login" element={<Login />} />        
 
       </Routes>
    </BrowserRouter>
