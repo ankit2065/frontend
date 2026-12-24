@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link,  useNavigate } from "react-router";
-import { useAuth } from '../contex/Authcontex';
+import { useAuth } from '../contex/AuthContex';
 
 const Navbar = () => {
   const { logout,loading,user } = useAuth();
