@@ -14,7 +14,7 @@ function ProductList() {
 
   const observerTarget = useRef(null);
 
-  // Refs prevent duplicate requests and keep track of pagination.
+
   const loadingRef = useRef(false);
   const skipRef = useRef(0);
   const hasMoreRef = useRef(true);
