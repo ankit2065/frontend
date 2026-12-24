@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
 import CommentSection from "../components/CommentSection";
-import { useAuth } from "../contex/Authcontex";
+import { useAuth } from "../contex/AuthContex";
 import { ThumbsUp } from "lucide-react";
 import axios from "axios";
 
