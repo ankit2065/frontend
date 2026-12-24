@@ -4,7 +4,7 @@ import { Route, Routes, BrowserRouter,  } from "react-router";
 import Home from './pages/Home';
 import Edit from './components/Edit';
 import Login from './pages/Login';
-import {  AuthProvider } from './contex/AuthContex';
+import { AuthProvider } from './contex/Authcontex';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import Profile from './pages/Profile';

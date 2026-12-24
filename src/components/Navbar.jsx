@@ -184,7 +184,7 @@ const Navbar = () => {
                         <DropdownMenu.Item
                           onSelect={handleLogout}
                           disabled={isLoggingOut}
-                          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left text-[#e4e6eb] outline-none hover:bg-[#3a3b3c] focus:bg-[#3a3b3c] data-[disabled]:cursor-wait data-[disabled]:opacity-60"
+                          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left text-[#e4e6eb] outline-none hover:bg-[#3a3b3c] focus:bg-[#3a3b3c] data-disabled:cursor-wait data-disabled:opacity-60"
                         >
                           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#3a3b3c]">
                             <LogOut className="h-5 w-5 text-[#e4e6eb]" />
