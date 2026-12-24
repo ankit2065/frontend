@@ -12,7 +12,7 @@ import {
   Pencil,
   Phone,
 } from 'lucide-react';
-import { useAuth } from '../contex/Authcontex';
+import { useAuth } from '../contex/AuthContex';
 
 const EMPTY_DETAILS = {
   location: '',
