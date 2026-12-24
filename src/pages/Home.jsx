@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
 import { useAuth } from "../contex/Authcontex";
@@ -7,23 +7,46 @@ import { ThumbsUp } from 'lucide-react';
 import axios from "axios";
 
 const API_URL=import.meta.env.VITE_API_URL
+const LIMIT=5;
 
 const Home = () => {
   const [posts, setPosts] = useState([]);
   const [deletingPostId, setDeletingPostId] = useState(null);
-const [like,setLike]=useState([])
   const { user } = useAuth();
+const[hasMore,setHasMore]=useState(true)
+const[loading,setLoading]=useState(false)
+const observerTarget=useRef(null)
+const loadingRef=useRef(false)
+const skipRef=useRef(0)
+const hasMoreRef=useRef(true)
 
 //fetch posts from server
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(
+async () => {
+if(loadingRef.current||!hasMoreRef.current)return;
+loadingRef.current=true
+setLoading(true)
     try {
-      const res = await getPosts();
+      const res = await axios.get(`${API_URL}/post`,{
+params:{
+limit:LIMIT,
+skip:skipRef.current
+}
+})
       console.log("Posts:", res.data);
-      setPosts(res.data.posts);
+const newPosts=res.data.posts 
+      setPosts((prev)=>[...prev,...newPosts]);
+skipRef.current+=newPosts.length;
+const morePosts=skipRef.current<res.data.total;
+hasMoreRef.current=morePosts
+setHasMore(morePosts)
     } catch (error) {
       console.log("Error fetching posts:", error.response?.data || error.message);
-    }
-  };
+    }finally{
+loadingRef.current=false
+setLoading(false)
+}
+  },[])
 //handles likes
 const handleLike=async(postId)=>{
 try {
@@ -42,6 +65,23 @@ console.log(error||"couldnot fetch likes")
   useEffect(() => {
     fetchPosts();
   }, []);
+useEffect(()=>{
+const target=observerTarget.current
+if(!target || !hasMore || loading)return;
+const observer=new IntersectionObserver((entries)=>{
+if(entries[0].isIntersecting){
+fetchPosts();
+}
+},
+{
+root:null,
+rootMargin:"200px",
+threshold:0,
+}
+)
+observer.observe(target);
+return ()=>observer.disconnect();
+},[fetchPosts,hasMore,loading])
 
   const handleDeletePost = async (postId) => {
     if (!window.confirm("Are you sure you want to delete this post?")) {
@@ -122,7 +162,14 @@ console.log(error||"couldnot fetch likes")
         </div>
       ))}
     </div>
-
+ {/* End of products */}
+      {!hasMore && posts.length > 0 && (
+        <p className="mt-8 text-center text-gray-500">
+          You have reached the end!
+        </p>
+      )}
+{/* Observer target */}
+      <div ref={observerTarget} className="h-10" />
   </div>
 );
 };
