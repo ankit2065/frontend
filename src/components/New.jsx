@@ -30,7 +30,7 @@ const schema = z.object({
       .max(MAX_FILE_SIZE, "Image must be less than 5MB")
       .mime(ACCEPTED_IMAGE_TYPES, "Only JPG, PNG and WEBP are allowed")
   ),
-});
+})
 
 const New = () => {
   const {
@@ -206,7 +206,7 @@ const New = () => {
         </form>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default New;
+export default New

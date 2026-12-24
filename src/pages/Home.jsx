@@ -1,7 +1,8 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
+import CommentSection from "../components/CommentSection";
 import { useAuth } from "../contex/Authcontex";
 import { ThumbsUp } from "lucide-react";
 import axios from "axios";
@@ -13,6 +14,12 @@ const Home = () => {
   const [deletingPostId, setDeletingPostId] = useState(null);
 
   const { user } = useAuth();
+const[hasMore,setHasMore]=useState(true)
+const[loading,setLoading]=useState(false)
+const observerTarget=useRef(null)
+const loadingRef=useRef(false)
+const skipRef=useRef(0)
+const hasMoreRef=useRef(true)
 
   // Fetch all posts
   const fetchPosts = async () => {
