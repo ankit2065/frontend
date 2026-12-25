@@ -1,23 +1,25 @@
+
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 
 const AuthContext = createContext();
 
-axios.defaults.withCredentials = true;  
+axios.defaults.withCredentials = true;
 
 export const AuthProvider = ({ children }) => {
-
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Fetch logged-in user
   const fetchMe = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/fetchme",{
-        withCredentials:true
+      const res = await axios.get("http://localhost:8000/me", {
+        withCredentials: true,
       });
+
       setUser(res.data.user);
     } catch (error) {
+      console.log(error);
       setUser(null);
     } finally {
       setLoading(false);
@@ -36,9 +38,9 @@ export const AuthProvider = ({ children }) => {
       await fetchMe();
 
       return { success: true, data: res.data };
-
     } catch (error) {
       const responseData = error.response?.data;
+
       return {
         success: false,
         message:
@@ -47,7 +49,6 @@ export const AuthProvider = ({ children }) => {
       };
     }
   };
-
 
   // Logout
   const logout = async () => {
