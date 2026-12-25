@@ -1,58 +1,95 @@
 
-import axios from "axios";
-import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useAuth } from "../contex/AuthContex";
 
 const Getuser = () => {
-  const [data, setData] = useState([]);
+  const { user, loading } = useAuth();
 
-  const fetchuser = async () => {
-    try {
-      const res = await axios.get("http://localhost:8000/getusers");
-      setData(res.data.user);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  if (loading) {
+    return <p className="p-6 text-gray-500">Loading profile...</p>;
+  }
 
-  const deleteuser = async (id) => {
-    try {
-      await axios.delete(`http://localhost:8000/deleteuser/${id}`);
-      alert("User deleted successfully");
-      fetchuser();
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchuser();
-  }, []);
+  if (!user) {
+    return <p className="p-6 text-gray-500">Please login first.</p>;
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-5">
-      <h1 className="text-3xl font-bold text-center mb-6">Users Profile</h1>
+    <div className="min-h-screen bg-gray-50 px-6 py-10">
+      <div className="mx-auto max-w-3xl">
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {data.map((value) => (
-          <div key={value._id} className="bg-white p-5 rounded-xl shadow text-center">
-            <img src="/hero.png" alt="Profile" className="w-24 h-24 rounded-full object-cover mx-auto border-2 border-blue-500" />
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">
+          My Profile
+        </h1>
 
-            <h2 className="text-xl font-bold mt-3">{value.firstName} {value.lastName}</h2>
-            <p className="text-gray-500 mt-2">{value.email}</p>
-            <p className="text-gray-500">{value.phone}</p>
+        <p className="mb-8 text-gray-500">
+          View and manage your personal information.
+        </p>
 
-            <div className="flex justify-center gap-3 mt-5">
-              <Link to={`/edituser/${value._id}`}>
-                <button className="bg-blue-500 text-white px-4 py-2 rounded">Edit</button>
-              </Link>
-              <button onClick={() => deleteuser(value._id)} className="bg-red-500 text-white px-4 py-2 rounded">Delete</button>
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+
+          <div className="flex items-center gap-5">
+            <img
+              src={
+                user.image
+                  ? `http://localhost:8000/uploads/${user.image}`
+                  : `https://ui-avatars.com/api/?name=${encodeURIComponent(user.firstName || "User")}`
+              }
+              alt="Profile"
+              className="h-20 w-20 rounded-full object-cover"
+            />
+
+            <div>
+              <h2 className="text-2xl font-semibold text-gray-900">
+                {user.firstName} {user.lastName}
+              </h2>
+
+              <p className="text-gray-500">
+                {user.email}
+              </p>
             </div>
           </div>
-        ))}
-      </div>
 
-      {data.length === 0 && <p className="text-center mt-8 text-gray-500">No users found</p>}
+          <div className="my-6 border-t border-gray-100" />
+
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-gray-500">First Name</p>
+              <p className="font-medium text-gray-800">
+                {user.firstName}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">Last Name</p>
+              <p className="font-medium text-gray-800">
+                {user.lastName}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">Email</p>
+              <p className="font-medium text-gray-800">
+                {user.email}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">Phone</p>
+              <p className="font-medium text-gray-800">
+                {user.phone || "Not provided"}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to={`/edituser/${user._id}`}
+            className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700"
+          >
+            Edit Profile
+          </Link>
+
+        </div>
+      </div>
     </div>
   );
 };
