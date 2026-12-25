@@ -4,7 +4,9 @@ import { deletePost, getPosts } from "../services/postApi";
 import CreatePost from "../components/CreatePost";
 import { useAuth } from "../contex/AuthContex";
 import { ThumbsUp } from 'lucide-react';
-import axios from "axios";
+
+import api from "../services/api";
+
 
 const API_URL=import.meta.env.VITE_API_URL
 
@@ -28,8 +30,8 @@ const [like,setLike]=useState([])
 //handles likes
 const handleLike=async(postId)=>{
 try {
-  const res=await axios.put(
-  `${API_URL}/post/${postId}/like`,
+  const res=await api.put(
+  `/post/${postId}/like`,
   {}, // Request body (no data to send)
   { withCredentials: true } // Axios configuration
 );
@@ -81,7 +83,7 @@ console.log(error||"couldnot fetch likes")
           <div className="flex items-center gap-3">
             {post.userId?.image && !avatarErrors[post.userId._id] ? (
               <img
-                src={`http://localhost:8000/uploads/${post.userId.image}`}
+                src={`${API_URL}/uploads/${post.userId.image}`}
                 alt={`${post.userId?.firstName || "User"} profile`}
                 onError={() => setAvatarErrors((current) => ({
                   ...current,
@@ -112,7 +114,7 @@ console.log(error||"couldnot fetch likes")
           <p className="mt-3">{post.description}</p>
 
           {post.image && (
-            <img src={`http://localhost:8000/uploads/${post.image}`} alt="Post"
+            <img src={`${API_URL}/uploads/${post.image}`} alt="Post"
               className="w-full mt-3 rounded-lg"  // Displays the image from the backend uploads folder
             />
           )}
