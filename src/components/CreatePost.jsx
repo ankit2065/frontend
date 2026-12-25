@@ -16,7 +16,7 @@ const CreatePost = ({ onPostCreated }) => {
     if (image) {
       formData.append("image", image);
     }
-
+            
     try {
       await createPost(formData);
 
