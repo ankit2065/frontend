@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { deletePost, getPosts } from "../services/postApi"
 import CreatePost from "../components/CreatePost"
 import CommentSection from "../components/CommentSection"
-import { useAuth } from "../contex/Authcontex"
+import { useAuth } from "../contex/AuthContex"
 import { ThumbsUp } from "lucide-react"
 import axios from "axios"
 import ShareButton from "../components/ShareButton"
@@ -119,10 +119,26 @@ console.log(error||"couldnot fetch likes")
         {posts.map((post) => (
           <div key={post._id} className="bg-white p-5 rounded-lg shadow">
             {/* User Name and Delete Button */}
-            <div className="flex justify-between items-center">
-              <h2 className="font-bold">
-                {post.userId?.firstName} {post.userId?.lastName}
-              </h2>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {post.userId?.image ? (
+                  <img
+                    src={`${API_URL}/uploads/${post.userId.image}`}
+                    alt={`${post.userId.firstName || "User"}'s profile`}
+                    className="h-9 w-9 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600"
+                  >
+                    {post.userId?.firstName?.charAt(0).toUpperCase() || "?"}
+                  </div>
+                )}
+                <h2 className="font-bold">
+                  {post.userId?.firstName} {post.userId?.lastName}
+                </h2>
+              </div>
 
               {post.canDelete && (
                 <button
