@@ -26,8 +26,8 @@ export const AuthProvider = ({ children }) => {
   // Login
   const login = async (email, password) => {
     try {
-      const res = await axios.post(
-        "http://localhost:8000/logeed",
+      const res = await api.post(
+        "/logeed",
         { email, password },
         { withCredentials: true },
       )
