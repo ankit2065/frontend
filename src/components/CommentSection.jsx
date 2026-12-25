@@ -166,7 +166,7 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
                       </button>
                     </div>
                   ) : (
-                    <p className="break-words text-sm text-gray-800">
+                    <p className="wrap-break-word text-sm text-gray-800">
                       {comment.text}
                     </p>
                   )}

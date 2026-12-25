@@ -13,7 +13,7 @@ const ShareButton = ({ post }) => {
       text: post.description || "Check out this post!",
       url: postUrl,
     }
-
+    // try //
     try {
       if (navigator.share) {
         await navigator.share(shareData)
