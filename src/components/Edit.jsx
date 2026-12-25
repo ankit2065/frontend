@@ -4,34 +4,49 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import axios from 'axios';
 import { useParams } from 'react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const schema = z.object({
   firstName: z.string().min(1, "Firstname is required").max(11, "Not more than 11 characters"),
   lastName: z.string().min(1, "Lastname is required").max(11, "Not more than 11 characters"),
   email: z.string().email("Enter a valid email"),
-  password: z.string().min(4, "Password must be at least 4 characters"),
-  phone: z.number()
+  phone: z.string().min(1, "Phone number is required"),
+  password: z.string().optional(),
+  image: z.any().optional(),
 });
 
 const Edit = () => {
   const { id } = useParams();
+  const [profileImage, setProfileImage] = useState('');
+  const [preview, setPreview] = useState('');
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      password: '',
+    },
   });
 
   const getbyid = async () => {
     try {
       const res = await axios.get(`http://localhost:8000/getuser/${id}`);
 
-      reset(res.data.user);
+      reset({
+        ...res.data.user,
+        password: '',
+        phone: String(res.data.user.phone || ''),
+      });
 
+      setProfileImage(res.data.user.image || '');
     } catch (error) {
       console.log(error);
     }
@@ -41,65 +56,248 @@ const Edit = () => {
     getbyid();
   }, [id]);
 
-  const onSubmit = async (d) => {
-    try {
-      const res = await axios.put(`http://localhost:8000/edituser/${id}`, d);
-      alert(res.data.message || "User updated successfully");
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
 
-    } catch (error) {
-      console.log(error);
-      alert(error.message || "Failed to update user");
+    if (file) {
+      setPreview(URL.createObjectURL(file));
     }
   };
 
+  const onSubmit = async (data) => {
+    try {
+      const formData = new FormData();
+
+      formData.append('firstName', data.firstName);
+      formData.append('lastName', data.lastName);
+      formData.append('email', data.email);
+      formData.append('phone', data.phone);
+
+      if (data.password) {
+        formData.append('password', data.password);
+      }
+
+      if (data.image && data.image[0]) {
+        formData.append('image', data.image[0]);
+      }
+
+      const res = await axios.put(
+        `http://localhost:8000/edituser/${id}`,
+        formData
+      );
+
+      alert(res.data.message || 'Profile updated successfully');
+
+      getbyid();
+      setPreview('');
+    } catch (error) {
+      console.log(error);
+      alert(error.response?.data?.message || 'Failed to update profile');
+    }
+  };
+
+  const imageUrl = preview
+    ? preview
+    : profileImage
+      ? `http://localhost:8000/uploads/${profileImage}`
+      : '';
+
+  const imageField = register('image');
+
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-50 px-4 py-12">
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl space-y-5"
-      >
+      <div className="mx-auto max-w-2xl">
 
-        <h1 className="text-3xl font-bold text-center text-purple-700">
-          Edit User
-        </h1>
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Edit Profile
+          </h1>
+          <p className="mt-2 text-gray-500">
+            Manage your personal information and profile settings.
+          </p>
+        </div>
 
-        <p className="text-center text-gray-500">
-          Update your account details
-        </p>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-10"
+        >
 
-        <div className="flex gap-3">
-          <div className="w-1/2">
-            <input {...register('firstName')} placeholder="First Name" className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-400" />
-            <p className="text-red-500 text-xs mt-1">{errors.firstName?.message}</p>
+          {/* Profile Image */}
+
+          <div className="mb-8 flex flex-col items-center border-b border-gray-100 pb-8">
+
+            <div className="relative">
+
+              <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-purple-100 bg-gray-100">
+
+                {imageUrl ? (
+                  <img
+                    src={imageUrl}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-4xl font-bold text-purple-500">
+                    A
+                  </span>
+                )}
+
+              </div>
+
+              <label
+                htmlFor="profileImage"
+                className="absolute bottom-1 right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-purple-600 text-white shadow-md transition hover:bg-purple-700"
+              >
+                <span className="text-xl">+</span>
+              </label>
+
+            </div>
+
+            <h2 className="mt-4 text-lg font-semibold text-gray-800">
+              Profile Picture
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Upload a new photo for your account.
+            </p>
+
+            <input
+              id="profileImage"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              {...imageField}
+              onChange={(e) => {
+                imageField.onChange(e);
+                handleImageChange(e);
+              }}
+            />
+
           </div>
 
-          <div className="w-1/2">
-            <input {...register('lastName')} placeholder="Last Name" className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-400" />
-            <p className="text-red-500 text-xs mt-1">{errors.lastName?.message}</p>
+          {/* Personal Information */}
+
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-gray-800">
+              Personal Information
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Update your basic account details.
+            </p>
           </div>
-        </div>
 
-        <div>
-          <input {...register('email')} type="email" placeholder="Email Address" className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-400" />
-          <p className="text-red-500 text-xs mt-1">{errors.email?.message}</p>
-        </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-        <div>
-          <input {...register('phone')} type="tel" placeholder="Phone Number" className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-400" />
-          <p className="text-red-500 text-xs mt-1">{errors.phone?.message}</p>
-        </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                First Name
+              </label>
+              <input
+                {...register('firstName')}
+                placeholder="First Name"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              />
+              <p className="mt-1 text-xs text-red-500">
+                {errors.firstName?.message}
+              </p>
+            </div>
 
-        <div>
-          <input {...register('password')} type="password" placeholder="Password" className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-400" />
-          <p className="text-red-500 text-xs mt-1">{errors.password?.message}</p>
-        </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Last Name
+              </label>
+              <input
+                {...register('lastName')}
+                placeholder="Last Name"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              />
+              <p className="mt-1 text-xs text-red-500">
+                {errors.lastName?.message}
+              </p>
+            </div>
 
-        <button type="submit" className="w-full bg-purple-600 text-white p-3 rounded-lg font-semibold hover:bg-purple-800 shadow-lg hover:shadow-purple-300 transition duration-300">
-          Update
-        </button>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Email Address
+              </label>
+              <input
+                {...register('email')}
+                type="email"
+                placeholder="Email Address"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              />
+              <p className="mt-1 text-xs text-red-500">
+                {errors.email?.message}
+              </p>
+            </div>
 
-      </form>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Phone Number
+              </label>
+              <input
+                {...register('phone')}
+                type="tel"
+                placeholder="Phone Number"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              />
+              <p className="mt-1 text-xs text-red-500">
+                {errors.phone?.message}
+              </p>
+            </div>
+
+          </div>
+
+          {/* Password */}
+
+          <div className="mb-8 mt-8 border-t border-gray-100 pt-6">
+
+            <h2 className="text-lg font-semibold text-gray-800">
+              Change Password
+            </h2>
+
+            <p className="mb-4 mt-1 text-sm text-gray-500">
+              Leave this field empty if you don't want to change your password.
+            </p>
+
+            <input
+              {...register('password')}
+              type="password"
+              placeholder="Enter new password"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+            />
+
+          </div>
+
+          {/* Buttons */}
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 rounded-lg bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? 'Updating...' : 'Save Changes'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPreview('');
+                getbyid();
+              }}
+              className="rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
     </div>
   );
 };
