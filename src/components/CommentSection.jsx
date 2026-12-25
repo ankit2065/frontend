@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState } from "react"
 import {
   createComment,
   deleteComment,
   updateComment,
-} from "../services/postApi";
+} from "../services/postApi"
 
 const Avatar = ({ person, className = "h-9 w-9" }) => {
-  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ");
+  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ")
 
   if (person?.image) {
     return (
@@ -15,7 +15,7 @@ const Avatar = ({ person, className = "h-9 w-9" }) => {
         alt=""
         className={`${className} shrink-0 rounded-full object-cover`}
       />
-    );
+    )
   }
 
   return (
@@ -25,104 +25,103 @@ const Avatar = ({ person, className = "h-9 w-9" }) => {
     >
       {name.charAt(0).toUpperCase() || "?"}
     </div>
-  );
-};
+  )
+}
 
 const CommentSection = ({ postId, initialComments = [], currentUser }) => {
-  const [comments, setComments] = useState(initialComments ?? []);
-  const [draft, setDraft] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [editText, setEditText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [comments, setComments] = useState(initialComments ?? [])
+  const [draft, setDraft] = useState("")
+  const [editingId, setEditingId] = useState(null)
+  const [editText, setEditText] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
 
   const handleAddComment = async (event) => {
-    event.preventDefault();
-    const text = draft.trim();
+    event.preventDefault()
+    const text = draft.trim()
 
-    if (!text || busy) return;
+    if (!text || busy) return
 
-    setBusy(true);
-    setErrorMessage("");
+    setBusy(true)
+    setErrorMessage("")
 
     try {
-      const { data } = await createComment(postId, text);
+      const { data } = await createComment(postId, text)
       setComments((current) => [
         ...current,
         { ...data.comment, userId: currentUser },
-      ]);
-      setDraft("");
+      ])
+      setDraft("")
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Could not add your comment.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
-  };
+  }
 
   const handleUpdateComment = async (commentId) => {
-    const text = editText.trim();
+    const text = editText.trim()
 
-    if (!text || busy) return;
+    if (!text || busy) return
 
-    setBusy(true);
-    setErrorMessage("");
+    setBusy(true)
+    setErrorMessage("")
 
     try {
-      const { data } = await updateComment(commentId, text);
+      const { data } = await updateComment(commentId, text)
       setComments((current) =>
         current.map((comment) =>
           comment._id === commentId
             ? { ...comment, text: data.comment.text }
             : comment,
         ),
-      );
-      setEditingId(null);
-      setEditText("");
+      )
+      setEditingId(null)
+      setEditText("")
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Could not update your comment.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
-  };
+  }
 
   const handleDeleteComment = async (commentId) => {
-    if (busy) return;
+    if (busy) return
 
-    setBusy(true);
-    setErrorMessage("");
+    setBusy(true)
+    setErrorMessage("")
 
     try {
-      await deleteComment(commentId);
+      await deleteComment(commentId)
       setComments((current) =>
         current.filter((comment) => comment._id !== commentId),
-      );
+      )
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Could not delete your comment.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
-  };
+  }
 
   return (
     <section aria-label="Comments">
       <h3 className="mb-3 text-sm font-semibold text-gray-600">
         Comments {comments.length > 0 && `(${comments.length})`}
       </h3>
-
       <div className="space-y-3">
         {comments.map((comment) => {
-          const author = comment.userId;
+          const author = comment.userId
           const authorName =
             [author?.firstName, author?.lastName].filter(Boolean).join(" ") ||
-            "User";
+            "User"
           const isOwner =
-            String(author?._id ?? author) === String(currentUser?._id);
+            String(author?._id ?? author) === String(currentUser?._id)
 
           return (
             <div key={comment._id} className="flex items-start gap-2">
@@ -141,8 +140,8 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
                         onChange={(event) => setEditText(event.target.value)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") {
-                            event.preventDefault();
-                            handleUpdateComment(comment._id);
+                            event.preventDefault()
+                            handleUpdateComment(comment._id)
                           }
                         }}
                         className="min-w-0 flex-1 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm outline-none focus:border-blue-500"
@@ -158,8 +157,8 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
                       <button
                         type="button"
                         onClick={() => {
-                          setEditingId(null);
-                          setEditText("");
+                          setEditingId(null)
+                          setEditText("")
                         }}
                         className="text-sm text-gray-500"
                       >
@@ -184,8 +183,8 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
                       <button
                         type="button"
                         onClick={() => {
-                          setEditingId(comment._id);
-                          setEditText(comment.text);
+                          setEditingId(comment._id)
+                          setEditText(comment.text)
                         }}
                         className="font-semibold hover:underline"
                       >
@@ -204,18 +203,19 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
                 </div>
               </div>
             </div>
-          );
+          )
         })}
       </div>
-
       {errorMessage && (
         <p role="alert" className="mt-3 text-sm text-red-600">
           {errorMessage}
         </p>
       )}
-
       {currentUser ? (
-        <form onSubmit={handleAddComment} className="mt-4 flex items-center gap-2">
+        <form
+          onSubmit={handleAddComment}
+          className="mt-4 flex items-center gap-2"
+        >
           <Avatar person={currentUser} />
           <input
             aria-label="Write a comment"
@@ -235,8 +235,9 @@ const CommentSection = ({ postId, initialComments = [], currentUser }) => {
       ) : (
         <p className="mt-4 text-sm text-gray-500">Log in to comment.</p>
       )}
+      //helllo world //
     </section>
-  );
-};
+  )
+}
 
-export default CommentSection;
+export default CommentSection
