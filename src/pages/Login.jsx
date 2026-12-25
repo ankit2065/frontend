@@ -33,7 +33,6 @@ const Login = () => {
       setError(result.message);
     }
   };
-  useAuth
 
   return (
     <main className="min-h-screen bg-[#f7f8f6] text-[#183b37]">
