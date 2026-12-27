@@ -2,7 +2,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { deletePost, getPosts } from "../services/postApi.js";
 import CreatePost from "../components/CreatePost.jsx";
-import ReactionButton from "../components/ReactionButton.jsx";
+import ReactionButton, { REACTIONS } from "../components/ReactionButton.jsx";
+import CommentSection from "../components/CommentSection.jsx";
 import { useAuth } from "../contex/AuthContext.jsx";
 import axios from "axios";
 
@@ -64,7 +65,9 @@ const Home = () => {
 
       setPosts((currentPosts) =>
         currentPosts.map((post) =>
-          post._id === postId ? res.data.post : post
+          post._id === postId
+            ? { ...post, reactions: res.data.post.reactions }
+            : post
         )
       );
     } catch (error) {
@@ -161,12 +164,50 @@ const Home = () => {
               </div>
             )}
 
+            {/* Reaction Summary */}
+            {post.reactions?.length > 0 && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
+                <div className="flex items-center gap-1">
+                  {REACTIONS.filter((r) =>
+                    post.reactions.some((pr) => pr.type === r.type)
+                  ).map((r) => {
+                    const count = post.reactions.filter(
+                      (pr) => pr.type === r.type
+                    ).length;
+                    return (
+                      <span
+                        key={r.type}
+                        title={`${r.label}: ${count}`}
+                        className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs"
+                      >
+                        <span>{r.emoji}</span>
+                        <span>{count}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+                <span className="text-xs text-gray-500">
+                  {post.reactions.length}{" "}
+                  {post.reactions.length === 1 ? "reaction" : "reactions"}
+                </span>
+              </div>
+            )}
+
             {/* Reaction Button */}
             <ReactionButton
               postId={post._id}
               onReact={handleReaction}
               currentReaction={getCurrentUserReaction(post)}
             />
+
+            {/* Comment Section */}
+            <div className="mt-4 border-t border-gray-200 pt-4">
+              <CommentSection
+                postId={post._id}
+                initialComments={post.comments}
+                currentUser={user}
+              />
+            </div>
 
           </div>
         ))}
