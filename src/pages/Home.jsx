@@ -1,34 +1,24 @@
-import { useState, useEffect, useRef } from "react"
-import { deletePost, getPosts } from "../services/postApi"
-import CreatePost from "../components/CreatePost"
-import CommentSection from "../components/CommentSection"
-import { useAuth } from "../contex/AuthContex"
-import { ThumbsUp } from "lucide-react"
-import axios from "axios"
-import ShareButton from "../components/ShareButton"
 
 import { useState, useEffect, useCallback } from "react";
-import { deletePost, getPosts } from "../services/postApi";
+import { deletePost, getPosts } from "../services/postApi.js";
 import CreatePost from "../components/CreatePost.jsx";
 import ReactionButton from "../components/ReactionButton.jsx";
+import { useAuth } from "../contex/AuthContext.jsx";
 import axios from "axios";
 
-import api from "../services/api";
-
-
-const API_URL=import.meta.env.VITE_API_URL
+const API_URL = import.meta.env.VITE_API_URL;
 
 const Home = () => {
-  const [posts, setPosts] = useState([])
-  const [deletingPostId, setDeletingPostId] = useState(null)
+  const [posts, setPosts] = useState([]);
+  const [deletingPostId, setDeletingPostId] = useState(null);
 
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   // Fetch all posts
   const fetchPosts = useCallback(async () => {
     try {
-      const res = await getPosts()
-      setPosts(res.data.posts)
+      const res = await getPosts();
+      setPosts(res.data.posts);
     } catch (error) {
       console.log(
         "Error fetching posts:",
@@ -40,13 +30,13 @@ const Home = () => {
   // Delete your own post
   const handleDeletePost = async (postId) => {
     if (!window.confirm("Are you sure you want to delete this post?")) {
-      return
+      return;
     }
 
-    setDeletingPostId(postId)
+    setDeletingPostId(postId);
 
     try {
-      await deletePost(postId)
+      await deletePost(postId);
 
       setPosts((currentPosts) =>
         currentPosts.filter((post) => post._id !== postId)
@@ -59,11 +49,11 @@ const Home = () => {
 
       alert(error.response?.data?.message || "Could not delete post");
     } finally {
-      setDeletingPostId(null)
+      setDeletingPostId(null);
     }
-  }
+  };
 
-  // Like, unlike, or change reaction
+  // Handle reactions
   const handleReaction = async (postId, type) => {
     try {
       const res = await axios.put(
@@ -83,7 +73,21 @@ const Home = () => {
         error.response?.data || error.message
       );
     }
-  }
+  };
+
+  // Get current user's reaction
+  const getCurrentUserReaction = (post) => {
+    if (!user?._id) return null;
+
+    const myReaction = post.reactions?.find((reaction) => {
+      const reactionUserId =
+        reaction.user?._id || reaction.user;
+
+      return reactionUserId?.toString() === user._id.toString();
+    });
+
+    return myReaction?.type || null;
+  };
 
   // Fetch posts when component loads
   useEffect(() => {
@@ -92,7 +96,8 @@ const Home = () => {
 
   return (
     <div className="max-w-2xl mx-auto p-5">
-      {/* Create Post Component */}
+
+      {/* Create Post */}
       <CreatePost onPostCreated={fetchPosts} />
 
       {/* Display Posts */}
@@ -106,24 +111,25 @@ const Home = () => {
 
             {/* User Name and Delete Button */}
             <div className="flex items-center justify-between">
+
               <div className="flex items-center gap-2">
+
                 {post.userId?.image ? (
                   <img
                     src={`${API_URL}/uploads/${post.userId.image}`}
-                    alt={`${post.userId.firstName || "User"}'s profile`}
+                    alt="User profile"
                     className="h-9 w-9 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <div
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600"
-                  >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600">
                     {post.userId?.firstName?.charAt(0).toUpperCase() || "?"}
                   </div>
                 )}
+
                 <h2 className="font-bold">
                   {post.userId?.firstName} {post.userId?.lastName}
                 </h2>
+
               </div>
 
               {post.canDelete && (
@@ -138,6 +144,7 @@ const Home = () => {
                     : "Delete"}
                 </button>
               )}
+
             </div>
 
             {/* Post Description */}
@@ -145,23 +152,20 @@ const Home = () => {
 
             {/* Post Image */}
             {post.image && (
-              <div className="w-full h-100 mt-3 overflow-hidden rounded-lg bg-gray-100">
+              <div className="w-full h-[400px] mt-3 overflow-hidden rounded-lg bg-gray-100">
                 <img
                   src={`${API_URL}/uploads/${post.image}`}
                   alt="Post"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               </div>
             )}
-            <h2 className="font-bold">
-              {post.userId?.firstName} {post.userId?.lastName}
-            </h2>
-          </div>
 
             {/* Reaction Button */}
             <ReactionButton
               postId={post._id}
               onReact={handleReaction}
+              currentReaction={getCurrentUserReaction(post)}
             />
 
           </div>
@@ -176,7 +180,7 @@ const Home = () => {
 
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Home;
