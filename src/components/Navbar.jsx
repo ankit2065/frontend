@@ -11,7 +11,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
-import { useAuth } from '../contex/AuthContex';
+import { useAuth } from '../contex/AuthContext';
 
 const Navbar = () => {
   const { logout, loading, user } = useAuth();

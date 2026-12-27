@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Navigate } from "react-router";
-import { useAuth } from "../contex/AuthContex";
+import { useAuth } from "../contex/AuthContext";
 
 const ProtectedRoute = ({ children }) => {
 

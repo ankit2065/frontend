@@ -1,6 +1,6 @@
 
 import { Link } from "react-router";
-import { useAuth } from "../contex/AuthContex";
+import { useAuth } from "../contex/AuthContext";
 
 const Getuser = () => {
   const { user, loading } = useAuth();

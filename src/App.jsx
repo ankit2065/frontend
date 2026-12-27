@@ -1,13 +1,13 @@
-import New from './components/New'
-import Getuser from './components/Getuser'
+import New from './components/New.jsx'
+import Getuser from './components/Getuser.jsx'
 import { Route, Routes, BrowserRouter,  } from "react-router";
-import Home from './pages/Home';
-import Edit from './components/Edit';
-import Login from './pages/Login';
-import { AuthProvider } from './contex/AuthContex';
-import ProtectedRoute from './components/ProtectedRoute';
-import Navbar from './components/Navbar';
-import Profile from './pages/Profile';
+import Home from './pages/Home.jsx';
+import Edit from './components/Edit.jsx';
+import Login from './pages/Login.jsx';
+import { AuthProvider } from './contex/AuthContext.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Navbar from './components/Navbar.jsx';
+import Profile from './pages/Profile.jsx';
 
 const App = () => {
   return (

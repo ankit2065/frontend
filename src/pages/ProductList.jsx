@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
-import ProductCard from "../components/Productcard";
+import ProductCard from "../components/Productcard.jsx";
 
 const API_URL = "https://dummyjson.com/products";
 const LIMIT = 8;

@@ -2,12 +2,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "http://localhost:8000",
-  withCredentials: true,
-});
+import api from "../services/api";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = [
@@ -53,10 +48,10 @@ const New = () => {
       formData.append("phone", data.phone);
       formData.append("password", data.password);
 
-      await API.post("/user", formData);
+      await api.post("/user", formData);
 
       // Automatically log in after registration
-      await API.post("/logeed", {
+      await api.post("/logeed", {
         email: data.email,
         password: data.password,
       });
